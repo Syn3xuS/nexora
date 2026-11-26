@@ -1,4 +1,4 @@
-(https://github.com/Syn3xuS/nexora/blob/main/docs/preview.webp)
+[./docs/preview.webp](https://github.com/Syn3xuS/nexora/blob/main/docs/preview.webp)
 # NEXORA — интернет-магазин электроники
 
 Учебный проект: полноценный интернет-магазин на Django с каталогом, корзиной,
