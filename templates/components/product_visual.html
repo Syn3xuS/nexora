@@ -1,0 +1,10 @@
+<div class="visual visual--{{ product.category.slug|default:'default' }}">
+    {% if product.image %}
+        <img class="visual__image" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}
+        <span class="visual__icon">
+            {% include "components/icon.html" with name=product.category.slug %}
+        </span>
+    {% endif %}
+    <span class="visual__brand" aria-hidden="true">NEXORA</span>
+</div>

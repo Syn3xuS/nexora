@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена — NEXORA{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container error-page__inner">
+        <p class="error-page__code">404</p>
+        <h1 class="error-page__title">Такой страницы нет</h1>
+        <p class="error-page__text">Возможно, ссылка устарела или товар больше не продаётся. Загляните в каталог — там точно есть что-то интересное.</p>
+        <div class="error-page__actions">
+            <a class="btn btn--primary btn--lg" href="{% url 'shop:catalog' %}">Перейти в каталог</a>
+            <a class="btn btn--ghost btn--lg" href="{% url 'shop:home' %}">На главную</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

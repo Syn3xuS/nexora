@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}NEXORA — электроника, которая держит темп{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero__inner">
+            <div class="hero__content">
+                <p class="eyebrow">Новая коллекция · 2026</p>
+                <h1 class="hero__title">Техника, которая<br><span class="hero__accent">держит темп</span></h1>
+                <p class="hero__text">Ноутбуки, смартфоны, аудио и периферия для работы, учёбы и отдыха. Подбираем только то, чем пользуемся сами.</p>
+                <div class="hero__actions">
+                    <a class="btn btn--primary btn--lg" href="{% url 'shop:catalog' %}">
+                        Перейти в каталог
+                        {% include "components/icon.html" with name="arrow-right" %}
+                    </a>
+                    <a class="btn btn--ghost btn--lg" href="{% url 'shop:catalog' %}?sale=1">Скидки недели</a>
+                </div>
+            </div>
+
+            <div class="hero__stage" aria-hidden="true">
+                <span class="hero__glow"></span>
+                <span class="hero__device hero__device--laptop">
+                    {% include "components/icon.html" with name="laptops" %}
+                </span>
+                <span class="hero__device hero__device--phone">
+                    {% include "components/icon.html" with name="smartphones" %}
+                </span>
+                <span class="hero__chip hero__chip--sale">
+                    <strong>−25%</strong>
+                    <span>на аудио</span>
+                </span>
+                <span class="hero__chip hero__chip--delivery">
+                    {% include "components/icon.html" with name="truck" %}
+                    Доставка завтра
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if categories %}
+<section class="section section--tight">
+    <div class="container">
+        <header class="section__head">
+            <div>
+                <p class="eyebrow">Выбор покупателей</p>
+                <h2 class="section__title">Категории</h2>
+            </div>
+            <a class="link-arrow" href="{% url 'shop:catalog' %}">
+                Весь каталог
+                {% include "components/icon.html" with name="arrow-right" %}
+            </a>
+        </header>
+
+        <div class="category-grid">
+            {% for category in categories %}
+                <a class="category-tile" href="{{ category.get_absolute_url }}">
+                    <span class="category-tile__icon">
+                        {% include "components/icon.html" with name=category.slug %}
+                    </span>
+                    <span class="category-tile__body">
+                        <span class="category-tile__name">{{ category.name }}</span>
+                        <span class="category-tile__count">{{ category.product_count }} {{ category.product_count|ru_plural:"товар,товара,товаров" }}</span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if featured_products %}
+<section class="section">
+    <div class="container">
+        <header class="section__head">
+            <div>
+                <p class="eyebrow">Проверено временем</p>
+                <h2 class="section__title">Хиты продаж</h2>
+            </div>
+            <a class="link-arrow" href="{% url 'shop:catalog' %}">
+                Смотреть все
+                {% include "components/icon.html" with name="arrow-right" %}
+            </a>
+        </header>
+        <div class="product-grid">
+            {% for product in featured_products %}
+                {% include "components/product_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="promo">
+            <div class="promo__content">
+                <p class="eyebrow eyebrow--light">Специальные предложения</p>
+                <h2 class="promo__title">Скидки до 30% на аудио и аксессуары</h2>
+                <p class="promo__text">Обновляем витрину каждую неделю: наушники, колонки, кабели и зарядки по сниженным ценам.</p>
+                <a class="btn btn--light" href="{% url 'shop:catalog' %}?sale=1">
+                    Забрать скидку
+                    {% include "components/icon.html" with name="arrow-right" %}
+                </a>
+            </div>
+            <div class="promo__art" aria-hidden="true">
+                {% include "components/icon.html" with name="audio" %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if new_products %}
+<section class="section">
+    <div class="container">
+        <header class="section__head">
+            <div>
+                <p class="eyebrow">Только что привезли</p>
+                <h2 class="section__title">Новинки</h2>
+            </div>
+            <a class="link-arrow" href="{% url 'shop:catalog' %}?sort=new">
+                Все новинки
+                {% include "components/icon.html" with name="arrow-right" %}
+            </a>
+        </header>
+        <div class="product-grid">
+            {% for product in new_products %}
+                {% include "components/product_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if sale_products %}
+<section class="section section--tight">
+    <div class="container">
+        <header class="section__head">
+            <div>
+                <p class="eyebrow">Выгодно</p>
+                <h2 class="section__title">Специальные предложения</h2>
+            </div>
+            <a class="link-arrow" href="{% url 'shop:catalog' %}?sale=1">
+                Все скидки
+                {% include "components/icon.html" with name="arrow-right" %}
+            </a>
+        </header>
+        <div class="product-grid">
+            {% for product in sale_products %}
+                {% include "components/product_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="container">
+        <div class="benefits">
+            <div class="benefit">
+                <span class="benefit__icon">{% include "components/icon.html" with name="truck" %}</span>
+                <div>
+                    <h3 class="benefit__title">Доставка за 1 день</h3>
+                    <p class="benefit__text">Курьером по городу или самовывоз из пункта выдачи.</p>
+                </div>
+            </div>
+            <div class="benefit">
+                <span class="benefit__icon">{% include "components/icon.html" with name="shield" %}</span>
+                <div>
+                    <h3 class="benefit__title">Гарантия 24 месяца</h3>
+                    <p class="benefit__text">Официальная гарантия производителя на всю технику.</p>
+                </div>
+            </div>
+            <div class="benefit">
+                <span class="benefit__icon">{% include "components/icon.html" with name="card" %}</span>
+                <div>
+                    <h3 class="benefit__title">Оплата при получении</h3>
+                    <p class="benefit__text">Сначала проверьте товар, потом оплачивайте.</p>
+                </div>
+            </div>
+            <div class="benefit">
+                <span class="benefit__icon">{% include "components/icon.html" with name="box" %}</span>
+                <div>
+                    <h3 class="benefit__title">Возврат 14 дней</h3>
+                    <p class="benefit__text">Если не подошло — вернём деньги без вопросов.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

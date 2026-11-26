@@ -1,0 +1,27 @@
+{% load shop_extras %}
+<ul class="order-items">
+    {% for item in order.items.all %}
+        <li class="order-item">
+            <div class="order-item__info">
+                <span class="order-item__name">{{ item.product_name }}</span>
+                <span class="order-item__meta">{{ item.price|money }} × {{ item.quantity }}</span>
+            </div>
+            <span class="order-item__price">{{ item.subtotal|money }}</span>
+        </li>
+    {% endfor %}
+</ul>
+
+<div class="order-totals">
+    <div class="summary__row">
+        <span>Товары ({{ order.total_quantity }} шт.)</span>
+        <span>{{ order.items_total|money }}</span>
+    </div>
+    <div class="summary__row">
+        <span>Доставка · {{ order.get_delivery_method_display }}</span>
+        <span>{% if order.delivery_price %}{{ order.delivery_price|money }}{% else %}Бесплатно{% endif %}</span>
+    </div>
+    <div class="summary__total">
+        <span>Итого</span>
+        <strong>{{ order.total_price|money }}</strong>
+    </div>
+</div>

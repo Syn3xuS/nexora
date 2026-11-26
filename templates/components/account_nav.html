@@ -1,0 +1,23 @@
+{% load shop_extras %}<aside class="account-nav">
+    <div class="account-nav__user">
+        <span class="avatar avatar--lg">{{ user.display_name|initials }}</span>
+        <span class="account-nav__person">
+            <strong>{{ user.display_name }}</strong>
+            <span>{{ user.email }}</span>
+        </span>
+    </div>
+
+    <nav class="account-nav__links" aria-label="Разделы личного кабинета">
+        <a class="account-nav__link{% if account_section == 'profile' %} is-active{% endif %}" href="{% url 'shop:account' %}">Профиль</a>
+        <a class="account-nav__link{% if account_section == 'orders' %} is-active{% endif %}" href="{% url 'shop:order_list' %}">Мои заказы</a>
+        <a class="account-nav__link" href="{% url 'shop:cart' %}">Корзина <span class="account-nav__count">{{ cart_items_count }}</span></a>
+    </nav>
+
+    <form class="account-nav__logout" method="post" action="{% url 'shop:logout' %}">
+        {% csrf_token %}
+        <button class="btn btn--ghost btn--block" type="submit">
+            {% include "components/icon.html" with name="logout" %}
+            Выйти из аккаунта
+        </button>
+    </form>
+</aside>

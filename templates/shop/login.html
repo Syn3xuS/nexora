@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Вход в аккаунт — NEXORA{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <div class="container">
+        <div class="auth__card">
+            <aside class="auth__aside">
+                <div>
+                    <p class="eyebrow eyebrow--light">NEXORA account</p>
+                    <h2 class="auth__aside-title">Покупки, история и адреса — в одном месте</h2>
+                    <ul class="auth__list">
+                        <li>{% include "components/icon.html" with name="check" %} Статусы заказов и история покупок</li>
+                        <li>{% include "components/icon.html" with name="check" %} Сохранённый адрес доставки</li>
+                        <li>{% include "components/icon.html" with name="check" %} Корзина, которая не теряется</li>
+                    </ul>
+                </div>
+                <p class="auth__aside-note">Гарантия 24 месяца · Возврат 14 дней · Оплата при получении</p>
+            </aside>
+
+            <div class="auth__main">
+                <h1 class="auth__title">Вход в аккаунт</h1>
+                <p class="auth__text">Введите email и пароль, чтобы продолжить покупки.</p>
+
+                <form class="form" method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert--error">
+                            <span class="alert__text">{{ form.non_field_errors.0 }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% include "components/field.html" with field=form.username %}
+                    {% include "components/field.html" with field=form.password %}
+
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                    <button class="btn btn--primary btn--lg btn--block" type="submit">Войти</button>
+                </form>
+
+                <p class="auth__switch">Нет аккаунта? <a href="{% url 'shop:register' %}">Зарегистрироваться</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

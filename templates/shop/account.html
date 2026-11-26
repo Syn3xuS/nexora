@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Личный кабинет — NEXORA{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <span>Личный кабинет</span>
+        </nav>
+        <h1 class="page-head__title">Личный кабинет</h1>
+    </div>
+</section>
+
+<div class="container">
+    <div class="account">
+        {% include "components/account_nav.html" with account_section="profile" %}
+
+        <div class="account__main">
+            <div class="account-stats">
+                <div class="account-stat">
+                    <span class="account-stat__label">Заказов оформлено</span>
+                    <strong class="account-stat__value">{{ orders_count }}</strong>
+                </div>
+                <div class="account-stat">
+                    <span class="account-stat__label">Сумма покупок</span>
+                    <strong class="account-stat__value">{{ orders_total|money }}</strong>
+                </div>
+                <div class="account-stat">
+                    <span class="account-stat__label">Дата регистрации</span>
+                    <strong class="account-stat__value account-stat__value--small">{{ user.date_joined|date:"d.m.Y" }}</strong>
+                </div>
+            </div>
+
+            <section class="panel">
+                <header class="panel__head">
+                    <span class="panel__step">1</span>
+                    <h2 class="panel__title">Контактные данные</h2>
+                </header>
+                <p class="panel__text">Email используется для входа и не может быть изменён самостоятельно. Остальные данные можно обновить в любой момент.</p>
+
+                <form class="form" method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="grid grid--2">
+                        {% include "components/field.html" with field=form.first_name %}
+                        {% include "components/field.html" with field=form.last_name %}
+                        {% include "components/field.html" with field=form.phone %}
+                    </div>
+                    {% include "components/field.html" with field=form.address %}
+                    <div class="field">
+                        <span class="field__label">Email</span>
+                        <input class="input" type="email" value="{{ user.email }}" disabled>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit">Сохранить изменения</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <header class="panel__head panel__head--row">
+                    <div class="panel__head-group">
+                        <span class="panel__step">2</span>
+                        <h2 class="panel__title">Последние заказы</h2>
+                    </div>
+                    <a class="link-arrow" href="{% url 'shop:order_list' %}">
+                        Все заказы
+                        {% include "components/icon.html" with name="arrow-right" %}
+                    </a>
+                </header>
+
+                {% if recent_orders %}
+                    <div class="order-cards">
+                        {% for order in recent_orders %}
+                            <a class="order-card order-card--link" href="{{ order.get_absolute_url }}">
+                                <span class="order-card__top">
+                                    <span class="order-card__number">{{ order.order_number }}</span>
+                                    <span class="badge {{ order.status_css }}">{{ order.get_status_display }}</span>
+                                </span>
+                                <span class="order-card__meta">{{ order.created_at|date:"d.m.Y" }} · {{ order.total_quantity }} шт.</span>
+                                <span class="order-card__sum">{{ order.total_price|money }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="panel__text">Вы ещё ничего не заказывали. <a href="{% url 'shop:catalog' %}">Начните с каталога</a> — там есть на что посмотреть.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

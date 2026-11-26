@@ -1,0 +1,157 @@
+{% load static shop_extras %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}NEXORA — электроника и цифровые аксессуары{% endblock %}</title>
+    <meta name="description" content="{% block description %}NEXORA — интернет-магазин электроники: ноутбуки, смартфоны, аудио, мониторы и периферия. Доставка по России, гарантия 24 месяца.{% endblock %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'icons/logo-mark.svg' %}?v=20261126">
+    <meta name="theme-color" content="#2f5bff">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261126">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}?v=20261126">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=20261126">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<div class="topbar">
+    <div class="container topbar__inner">
+        <p class="topbar__note">Бесплатная доставка от 50 000 ₽</p>
+        <p class="topbar__note topbar__note--right">Гарантия 24 месяца · Возврат 14 дней</p>
+    </div>
+</div>
+
+<header class="header" data-header>
+    <div class="container header__inner">
+        <a class="logo" href="{% url 'shop:home' %}" aria-label="NEXORA — на главную">
+            {% include "components/icon.html" with name="logo-mark" css_class="logo__mark" %}
+            <span class="logo__text">NEXORA<span class="logo__sub">electronics</span></span>
+        </a>
+
+        <button class="header__burger" type="button" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="Открыть меню">
+            {% include "components/icon.html" with name="menu" %}
+        </button>
+
+        <nav class="nav" id="main-nav" data-nav aria-label="Основная навигация">
+            <div class="nav__head">
+                <span class="nav__title">Меню</span>
+                <button class="icon-btn nav__close" type="button" data-nav-close aria-label="Закрыть меню">
+                    {% include "components/icon.html" with name="close" %}
+                </button>
+            </div>
+            <form class="nav__search" action="{% url 'shop:catalog' %}" method="get" role="search">
+                <label class="visually-hidden" for="mobile-search">Поиск по каталогу</label>
+                <input class="search__input" id="mobile-search" type="search" name="q" placeholder="Найти технику" autocomplete="off">
+                <button class="search__submit" type="submit" aria-label="Найти">
+                    {% include "components/icon.html" with name="search" %}
+                </button>
+            </form>
+            <a class="nav__link" href="{% url 'shop:catalog' %}">Каталог</a>
+            {% for category in nav_categories|slice:":4" %}
+                <a class="nav__link" href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+            {% endfor %}
+            <a class="nav__link nav__link--sale" href="{% url 'shop:catalog' %}?sale=1">Скидки</a>
+            <div class="nav__foot">
+                {% if user.is_authenticated %}
+                    <a class="nav__account" href="{% url 'shop:account' %}">
+                        <span class="avatar">{{ user.display_name|initials }}</span>
+                        <span>{{ user.display_name }}</span>
+                    </a>
+                {% else %}
+                    <a class="btn btn--primary btn--block" href="{% url 'shop:login' %}">Войти в аккаунт</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <form class="search" action="{% url 'shop:catalog' %}" method="get" role="search">
+            <label class="visually-hidden" for="header-search">Поиск по каталогу</label>
+            <input class="search__input" id="header-search" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Найти технику" autocomplete="off">
+            <button class="search__submit" type="submit" aria-label="Найти">
+                {% include "components/icon.html" with name="search" %}
+            </button>
+        </form>
+
+        <div class="header__actions">
+            <a class="header__action" href="{% if user.is_authenticated %}{% url 'shop:account' %}{% else %}{% url 'shop:login' %}{% endif %}">
+                {% include "components/icon.html" with name="user" %}
+                <span class="header__action-text">{% if user.is_authenticated %}{{ user.display_name }}{% else %}Войти{% endif %}</span>
+            </a>
+            <a class="header__action header__action--cart" href="{% url 'shop:cart' %}" aria-label="Корзина">
+                {% include "components/icon.html" with name="cart" %}
+                <span class="header__action-text">Корзина</span>
+                {% if cart_items_count %}<span class="header__badge">{{ cart_items_count }}</span>{% endif %}
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="nav-overlay" data-nav-overlay hidden></div>
+
+{% if messages %}
+    <div class="container alerts" aria-live="polite">
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}" role="status" data-alert>
+                <span class="alert__text">{{ message }}</span>
+                <button class="alert__close" type="button" data-alert-close aria-label="Закрыть уведомление">
+                    {% include "components/icon.html" with name="close" %}
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main class="main" id="main">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container footer__inner">
+        <div class="footer__brand">
+            <a class="logo logo--footer" href="{% url 'shop:home' %}">
+                {% include "components/icon.html" with name="logo-mark" css_class="logo__mark" %}
+                <span class="logo__text">NEXORA<span class="logo__sub">electronics</span></span>
+            </a>
+            <p class="footer__about">Электроника, которой удобно пользоваться. Подбираем технику для работы, учёбы и отдыха — без переплат за бренд.</p>
+        </div>
+
+        <div class="footer__col">
+            <h2 class="footer__title">Каталог</h2>
+            <ul class="footer__list">
+                {% for category in nav_categories %}
+                    <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="footer__col">
+            <h2 class="footer__title">Покупателям</h2>
+            <ul class="footer__list">
+                <li><a href="{% url 'shop:cart' %}">Корзина</a></li>
+                <li><a href="{% url 'shop:order_list' %}">Мои заказы</a></li>
+                <li><a href="{% url 'shop:account' %}">Личный кабинет</a></li>
+                <li><a href="{% url 'shop:catalog' %}?sale=1">Скидки</a></li>
+            </ul>
+        </div>
+
+        <div class="footer__col">
+            <h2 class="footer__title">Контакты</h2>
+            <ul class="footer__list footer__list--plain">
+                <li>support@nexora.ru</li>
+                <li>+7 800 555-35-35</li>
+                <li>Москва, ул. Ленина, 12</li>
+                <li>Ежедневно, 10:00–21:00</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container footer__bottom">
+        <p>© {% now "Y" %} NEXORA. Учебный проект, реальная оплата не проводится.</p>
+        <p>Оплата при получении · Персональные данные обрабатываются по 152-ФЗ</p>
+    </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}?v=20261126" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+

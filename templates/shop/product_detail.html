@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}{{ product.name }} — NEXORA{% endblock %}
+{% block description %}{{ product.name }} в интернет-магазине NEXORA. Цена {{ product.price|money }}, гарантия 24 месяца.{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'shop:catalog' %}">Каталог</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ product.name }}</span>
+        </nav>
+    </div>
+</section>
+
+<div class="container">
+    <div class="product">
+        <div class="product__media">
+            {% include "components/product_visual.html" with product=product %}
+            <div class="product__badges">
+                {% if product.is_on_sale %}
+                    <span class="badge badge--sale">−{{ product.discount_percent }}%</span>
+                {% endif %}
+                {% if product.is_featured %}
+                    <span class="badge badge--hit">Хит продаж</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="product__info">
+            <a class="product__category" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+            <h1 class="product__title">{{ product.name }}</h1>
+
+            <div class="product__meta">
+                <span class="stock{% if product.stock == 0 %} stock--out{% elif product.stock <= 3 %} stock--low{% endif %}">
+                    {{ product.stock_label }}
+                </span>
+                <span class="product__sku">Артикул: {{ product.slug }}</span>
+            </div>
+
+            <div class="product__prices">
+                <span class="product__price">{{ product.price|money }}</span>
+                {% if product.is_on_sale %}
+                    <s class="product__price-old">{{ product.old_price|money }}</s>
+                    <span class="product__discount">Выгода {{ product.discount_amount|money }}</span>
+                {% endif %}
+            </div>
+
+            {% if product.in_stock %}
+                {% if user.is_authenticated %}
+                    <form class="buy" method="post" action="{% url 'shop:cart_add' product.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <div class="qty" data-qty-group>
+                            <button class="qty__btn" type="button" data-qty="-1" aria-label="Уменьшить количество">
+                                {% include "components/icon.html" with name="minus" %}
+                            </button>
+                            <input class="qty__input" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Количество">
+                            <button class="qty__btn" type="button" data-qty="1" aria-label="Увеличить количество">
+                                {% include "components/icon.html" with name="plus" %}
+                            </button>
+                        </div>
+                        <button class="btn btn--primary btn--lg buy__submit" type="submit">Добавить в корзину</button>
+                    </form>
+                    {% if in_cart_quantity %}
+                        <p class="buy__note">Уже в корзине: {{ in_cart_quantity }} шт. <a href="{% url 'shop:cart' %}">Перейти в корзину</a></p>
+                    {% endif %}
+                {% else %}
+                    <div class="buy">
+                        <a class="btn btn--primary btn--lg" href="{% url 'shop:login' %}?next={{ request.get_full_path|urlencode }}">Войти и купить</a>
+                    </div>
+                    <p class="buy__note">Добавлять товары в корзину могут только авторизованные покупатели.</p>
+                {% endif %}
+            {% else %}
+                <div class="buy">
+                    <button class="btn btn--muted btn--lg" type="button" disabled>Нет в наличии</button>
+                </div>
+                <p class="buy__note">Товар закончился. Загляните в похожие позиции ниже.</p>
+            {% endif %}
+
+            <ul class="perks">
+                <li class="perks__item">
+                    <span class="perks__icon">{% include "components/icon.html" with name="truck" %}</span>
+                    <span><strong>Доставка завтра</strong> — курьером или самовывоз</span>
+                </li>
+                <li class="perks__item">
+                    <span class="perks__icon">{% include "components/icon.html" with name="shield" %}</span>
+                    <span><strong>Гарантия 24 месяца</strong> — официальная, от производителя</span>
+                </li>
+                <li class="perks__item">
+                    <span class="perks__icon">{% include "components/icon.html" with name="card" %}</span>
+                    <span><strong>Оплата при получении</strong> — сначала проверка, потом оплата</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <section class="product__description">
+        <h2 class="product__subtitle">Описание</h2>
+        <div class="product__text">
+            {% if product.description %}
+                {{ product.description|linebreaks }}
+            {% else %}
+                <p>Подробное описание появится в ближайшее время. Задайте вопрос менеджеру — подскажем характеристики и совместимость.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if related_products %}
+        <section class="section">
+            <header class="section__head">
+                <div>
+                    <p class="eyebrow">Из той же категории</p>
+                    <h2 class="section__title">Похожие товары</h2>
+                </div>
+                <a class="link-arrow" href="{{ product.category.get_absolute_url }}">
+                    Все {{ product.category.name|lower }}
+                    {% include "components/icon.html" with name="arrow-right" %}
+                </a>
+            </header>
+            <div class="product-grid">
+                {% for product in related_products %}
+                    {% include "components/product_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Мои заказы — NEXORA{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'shop:account' %}">Личный кабинет</a>
+            <span aria-hidden="true">/</span>
+            <span>Заказы</span>
+        </nav>
+        <h1 class="page-head__title">Мои заказы</h1>
+    </div>
+</section>
+
+<div class="container">
+    <div class="account">
+        {% include "components/account_nav.html" with account_section="orders" %}
+
+        <div class="account__main">
+            {% if orders %}
+                <div class="order-cards">
+                    {% for order in orders %}
+                        <article class="order-card">
+                            <header class="order-card__head">
+                                <div>
+                                    <span class="order-card__number">{{ order.order_number }}</span>
+                                    <time class="order-card__date" datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d.m.Y, H:i" }}</time>
+                                </div>
+                                <span class="badge {{ order.status_css }}">{{ order.get_status_display }}</span>
+                            </header>
+                            <div class="order-card__body">
+                                <p class="order-card__meta">
+                                    {{ order.total_quantity }} {{ order.total_quantity|ru_plural:"товар,товара,товаров" }} на сумму
+                                    <strong>{{ order.total_price|money }}</strong>
+                                </p>
+                                <p class="order-card__meta order-card__meta--muted">{{ order.get_delivery_method_display }}{% if order.delivery_address %} · {{ order.delivery_address }}{% endif %}</p>
+                            </div>
+                            <footer class="order-card__foot">
+                                <a class="btn btn--ghost btn--sm" href="{{ order.get_absolute_url }}">Подробнее</a>
+                                {% if order.can_be_cancelled %}
+                                    <form method="post" action="{% url 'shop:order_cancel' order.order_number %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn--muted btn--sm" type="submit">Отменить</button>
+                                    </form>
+                                {% endif %}
+                            </footer>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                {% include "components/pagination.html" %}
+            {% else %}
+                <div class="empty">
+                    <span class="empty__icon">{% include "components/icon.html" with name="package" %}</span>
+                    <h2 class="empty__title">Заказов пока нет</h2>
+                    <p class="empty__text">Когда оформите первый заказ, он появится здесь вместе со статусом и составом.</p>
+                    <a class="btn btn--primary" href="{% url 'shop:catalog' %}">Перейти в каталог</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

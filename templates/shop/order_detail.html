@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Заказ {{ order.order_number }} — NEXORA{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'shop:account' %}">Личный кабинет</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'shop:order_list' %}">Заказы</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ order.order_number }}</span>
+        </nav>
+    </div>
+</section>
+
+<div class="container">
+    <div class="account">
+        {% include "components/account_nav.html" with account_section="orders" %}
+
+        <div class="account__main">
+            <div class="order-view">
+                <header class="order-view__head">
+                    <div>
+                        <p class="eyebrow">Заказ от {{ order.created_at|date:"d.m.Y, H:i" }}</p>
+                        <h1 class="order-view__title">{{ order.order_number }}</h1>
+                    </div>
+                    <span class="badge {{ order.status_css }}">{{ order.get_status_display }}</span>
+                </header>
+
+                <div class="order-view__grid">
+                    <section class="panel">
+                        <h2 class="panel__title panel__title--sm">Состав заказа</h2>
+                        {% include "components/order_summary.html" %}
+                    </section>
+
+                    <section class="panel">
+                        <h2 class="panel__title panel__title--sm">Доставка и оплата</h2>
+                        <dl class="details">
+                            <div class="details__row">
+                                <dt>Получатель</dt>
+                                <dd>{{ order.full_name }}</dd>
+                            </div>
+                            <div class="details__row">
+                                <dt>Телефон</dt>
+                                <dd>{{ order.phone }}</dd>
+                            </div>
+                            <div class="details__row">
+                                <dt>Email</dt>
+                                <dd>{{ order.email }}</dd>
+                            </div>
+                            <div class="details__row">
+                                <dt>Способ</dt>
+                                <dd>{{ order.get_delivery_method_display }}</dd>
+                            </div>
+                            {% if order.delivery_address %}
+                                <div class="details__row">
+                                    <dt>Адрес</dt>
+                                    <dd>{{ order.delivery_address }}</dd>
+                                </div>
+                            {% else %}
+                                <div class="details__row">
+                                    <dt>Пункт выдачи</dt>
+                                    <dd>Москва, ул. Ленина, 12</dd>
+                                </div>
+                            {% endif %}
+                            {% if order.comment %}
+                                <div class="details__row">
+                                    <dt>Комментарий</dt>
+                                    <dd>{{ order.comment }}</dd>
+                                </div>
+                            {% endif %}
+                            <div class="details__row">
+                                <dt>Оплата</dt>
+                                <dd>При получении</dd>
+                            </div>
+                        </dl>
+
+                        {% if order.can_be_cancelled %}
+                            <form class="order-view__cancel" method="post" action="{% url 'shop:order_cancel' order.order_number %}">
+                                {% csrf_token %}
+                                <button class="btn btn--danger btn--block" type="submit">Отменить заказ и вернуть товары на склад</button>
+                            </form>
+                        {% elif order.status == "cancelled" %}
+                            <p class="order-view__note">Заказ отменён{% if order.stock_returned %}, товары возвращены на склад{% endif %}.</p>
+                        {% else %}
+                            <p class="order-view__note">Отмена недоступна — по вопросам доставки свяжитесь с поддержкой: +7 800 555-35-35.</p>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

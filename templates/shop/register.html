@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Регистрация — NEXORA{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <div class="container">
+        <div class="auth__card">
+            <aside class="auth__aside">
+                <div>
+                    <p class="eyebrow eyebrow--light">NEXORA account</p>
+                    <h2 class="auth__aside-title">Создайте аккаунт за минуту</h2>
+                    <ul class="auth__list">
+                        <li>{% include "components/icon.html" with name="check" %} Оформление заказа в пару кликов</li>
+                        <li>{% include "components/icon.html" with name="check" %} Отслеживание доставки</li>
+                        <li>{% include "components/icon.html" with name="check" %} История всех покупок</li>
+                    </ul>
+                </div>
+                <p class="auth__aside-note">Мы не передаём данные третьим лицам и не храним платёжные реквизиты.</p>
+            </aside>
+
+            <div class="auth__main">
+                <h1 class="auth__title">Регистрация</h1>
+                <p class="auth__text">Email будет использоваться как логин для входа.</p>
+
+                <form class="form" method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert--error">
+                            <span class="alert__text">{{ form.non_field_errors.0 }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% include "components/field.html" with field=form.email %}
+                    <div class="grid grid--2">
+                        {% include "components/field.html" with field=form.first_name %}
+                        {% include "components/field.html" with field=form.last_name %}
+                    </div>
+                    {% include "components/field.html" with field=form.password1 %}
+                    {% include "components/field.html" with field=form.password2 %}
+
+                    <button class="btn btn--primary btn--lg btn--block" type="submit">Создать аккаунт</button>
+                </form>
+
+                <p class="auth__switch">Уже есть аккаунт? <a href="{% url 'shop:login' %}">Войти</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

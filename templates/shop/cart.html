@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Корзина — NEXORA{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <span>Корзина</span>
+        </nav>
+        <h1 class="page-head__title">Корзина</h1>
+    </div>
+</section>
+
+<div class="container">
+    {% if items %}
+        <div class="cart">
+            <div class="cart__list">
+                {% for item in items %}
+                    <article class="cart-item">
+                        <a class="cart-item__media" href="{{ item.product.get_absolute_url }}">
+                            {% include "components/product_visual.html" with product=item.product %}
+                        </a>
+
+                        <div class="cart-item__info">
+                            <span class="cart-item__category">{{ item.product.category.name }}</span>
+                            <a class="cart-item__name" href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                            <span class="cart-item__unit">{{ item.product.price|money }} за шт.</span>
+                            <span class="stock{% if item.product.stock == 0 %} stock--out{% elif item.product.stock <= 3 %} stock--low{% endif %}">
+                                {{ item.product.stock_label }}
+                            </span>
+                        </div>
+
+                        <form class="cart-item__qty" method="post" action="{% url 'shop:cart_update' item.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'shop:cart' %}">
+                            <div class="qty qty--sm" data-qty-group data-autosubmit>
+                                <button class="qty__btn" type="button" data-qty="-1" aria-label="Уменьшить количество">
+                                    {% include "components/icon.html" with name="minus" %}
+                                </button>
+                                <input class="qty__input" type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="Количество {{ item.product.name }}">
+                                <button class="qty__btn" type="button" data-qty="1" aria-label="Увеличить количество">
+                                    {% include "components/icon.html" with name="plus" %}
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="cart-item__price">{{ item.subtotal|money }}</div>
+
+                        <form class="cart-item__remove" method="post" action="{% url 'shop:cart_remove' item.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'shop:cart' %}">
+                            <button class="icon-btn icon-btn--danger" type="submit" aria-label="Удалить {{ item.product.name }}" title="Удалить">
+                                {% include "components/icon.html" with name="trash" %}
+                            </button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <aside class="cart__aside">
+                <div class="summary">
+                    <h2 class="summary__title">Итого</h2>
+
+                    <div class="summary__row">
+                        <span>Товары ({{ cart.total_quantity }} {{ cart.total_quantity|ru_plural:"шт.,шт.,шт." }})</span>
+                        <span>{{ items_total|money }}</span>
+                    </div>
+                    <div class="summary__row">
+                        <span>Доставка</span>
+                        <span>{% if items_total >= free_delivery_from %}Бесплатно{% else %}от {{ courier_price|money }}{% endif %}</span>
+                    </div>
+
+                    {% if items_total < free_delivery_from %}
+                        <p class="summary__hint">Добавьте товаров на {{ free_delivery_gap|money }} — и доставка станет бесплатной.</p>
+                    {% endif %}
+
+                    <div class="summary__total">
+                        <span>К оплате</span>
+                        <strong>{{ items_total|money }}</strong>
+                    </div>
+
+                    <a class="btn btn--primary btn--lg btn--block" href="{% url 'shop:checkout' %}">Перейти к оформлению</a>
+                    <a class="summary__link" href="{% url 'shop:catalog' %}">Продолжить покупки</a>
+                </div>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty">
+            <span class="empty__icon">{% include "components/icon.html" with name="cart" %}</span>
+            <h2 class="empty__title">Корзина пока пуста</h2>
+            <p class="empty__text">Добавьте технику, которая понравилась, — она сохранится здесь и будет ждать оформления.</p>
+            <a class="btn btn--primary" href="{% url 'shop:catalog' %}">Перейти в каталог</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

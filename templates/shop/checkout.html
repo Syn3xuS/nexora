@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Оформление заказа — NEXORA{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--compact">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'shop:cart' %}">Корзина</a>
+            <span aria-hidden="true">/</span>
+            <span>Оформление</span>
+        </nav>
+        <h1 class="page-head__title">Оформление заказа</h1>
+    </div>
+</section>
+
+<div class="container">
+    <div class="checkout">
+        <form class="checkout__form form" method="post" novalidate
+              data-checkout-form
+              data-items-total="{{ items_total }}"
+              data-courier-price="{{ courier_price }}"
+              data-free-from="{{ free_delivery_from }}">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert--error">
+                    <span class="alert__text">{{ form.non_field_errors.0 }}</span>
+                </div>
+            {% endif %}
+
+            <section class="panel">
+                <header class="panel__head">
+                    <span class="panel__step">1</span>
+                    <h2 class="panel__title">Контактные данные</h2>
+                </header>
+                <div class="grid grid--2">
+                    {% include "components/field.html" with field=form.full_name %}
+                    {% include "components/field.html" with field=form.email %}
+                    {% include "components/field.html" with field=form.phone %}
+                </div>
+            </section>
+
+            <section class="panel">
+                <header class="panel__head">
+                    <span class="panel__step">2</span>
+                    <h2 class="panel__title">Доставка</h2>
+                </header>
+
+                <div class="radio-cards">
+                    {% for option in delivery_options %}
+                        <label class="radio-card">
+                            <input class="radio-card__input" type="radio" name="delivery_method" value="{{ option.value }}"
+                                   {% if form.delivery_method.value == option.value|stringformat:"s" %}checked{% endif %}
+                                   data-delivery-price="{{ option.price }}">
+                            <span class="radio-card__body">
+                                <span class="radio-card__title">{{ option.label }}</span>
+                                <span class="radio-card__text">{{ option.description }}</span>
+                            </span>
+                            <span class="radio-card__price">{{ option.price_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% for error in form.delivery_method.errors %}
+                    <p class="field__error">{{ error }}</p>
+                {% endfor %}
+
+                {% include "components/field.html" with field=form.delivery_address %}
+                {% include "components/field.html" with field=form.comment %}
+            </section>
+
+            <button class="btn btn--primary btn--lg btn--block" type="submit">Подтвердить заказ</button>
+            <p class="form__note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных в соответствии с 152-ФЗ. Оплата — при получении, реальная оплата в учебном проекте не проводится.</p>
+        </form>
+
+        <aside class="checkout__aside">
+            <div class="summary summary--sticky">
+                <h2 class="summary__title">Ваш заказ</h2>
+
+                <ul class="summary__items">
+                    {% for item in items %}
+                        <li class="summary__item">
+                            <span class="summary__item-name">{{ item.product.name }} × {{ item.quantity }}</span>
+                            <span class="summary__item-price">{{ item.subtotal|money }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="summary__row">
+                    <span>Товары</span>
+                    <span>{{ items_total|money }}</span>
+                </div>
+                <div class="summary__row">
+                    <span>Доставка</span>
+                    <span data-delivery-label>{{ shipping|money }}</span>
+                </div>
+                <div class="summary__total">
+                    <span>Итого</span>
+                    <strong data-order-total>{{ grand_total|money }}</strong>
+                </div>
+
+                <p class="summary__hint">Цены и остатки проверяются на сервере ещё раз при подтверждении заказа.</p>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Страницы каталога">
+        {% if page_obj.has_previous %}
+            <a class="pagination__arrow" href="{% querystring page=page_obj.previous_page_number %}" aria-label="Предыдущая страница">
+                {% include "components/icon.html" with name="arrow-left" %}
+            </a>
+        {% else %}
+            <span class="pagination__arrow pagination__arrow--disabled">
+                {% include "components/icon.html" with name="arrow-left" %}
+            </span>
+        {% endif %}
+
+        {% for number in paginator.page_range %}
+            {% if number == page_obj.number %}
+                <span class="pagination__page pagination__page--active" aria-current="page">{{ number }}</span>
+            {% elif number > page_obj.number|add:-3 and number < page_obj.number|add:3 %}
+                <a class="pagination__page" href="{% querystring page=number %}">{{ number }}</a>
+            {% elif number == 1 or number == paginator.num_pages %}
+                <a class="pagination__page" href="{% querystring page=number %}">{{ number }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a class="pagination__arrow" href="{% querystring page=page_obj.next_page_number %}" aria-label="Следующая страница">
+                {% include "components/icon.html" with name="arrow-right" %}
+            </a>
+        {% else %}
+            <span class="pagination__arrow pagination__arrow--disabled">
+                {% include "components/icon.html" with name="arrow-right" %}
+            </span>
+        {% endif %}
+    </nav>
+{% endif %}

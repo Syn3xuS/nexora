@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}
+{% if selected_category %}{{ selected_category.name }}{% elif query %}Поиск: {{ query }}{% elif sale_only %}Скидки{% else %}Каталог{% endif %} — NEXORA
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'shop:catalog' %}">Каталог</a>
+            {% if selected_category %}
+                <span aria-hidden="true">/</span>
+                <span>{{ selected_category.name }}</span>
+            {% endif %}
+        </nav>
+
+        <div class="page-head__row">
+            <div>
+                <h1 class="page-head__title">
+                    {% if selected_category %}{{ selected_category.name }}
+                    {% elif query %}Результаты поиска
+                    {% elif sale_only %}Товары со скидкой
+                    {% else %}Каталог техники{% endif %}
+                </h1>
+                <p class="page-head__text">
+                    {% if selected_category and selected_category.description %}{{ selected_category.description }}
+                    {% elif query %}По запросу «{{ query }}» найдено {{ total_found }} {{ total_found|ru_plural:"товар,товара,товаров" }}.
+                    {% elif sale_only %}Все позиции с действующей скидкой. Цены обновляются автоматически.
+                    {% else %}Ноутбуки, смартфоны, аудио и аксессуары — всё, что нужно для работы и отдыха.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container catalog">
+    <aside class="filters">
+        <form class="filters__form" method="get" action="{% url 'shop:catalog' %}">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            {% if sale_only %}<input type="hidden" name="sale" value="1">{% endif %}
+
+            <div class="filters__group">
+                <h2 class="filters__title">Категории</h2>
+                <ul class="filter-list">
+                    <li>
+                        <a class="filter-list__link{% if not selected_category %} is-active{% endif %}" href="{% querystring category=None page=None %}">
+                            Все товары
+                        </a>
+                    </li>
+                    {% for category in categories %}
+                        <li>
+                            <a class="filter-list__link{% if selected_category == category %} is-active{% endif %}" href="{% querystring category=category.slug page=None %}">
+                                {{ category.name }}
+                                <span class="filter-list__count">{{ category.product_count }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="filters__group">
+                <h2 class="filters__title">Цена, ₽</h2>
+                <div class="filters__prices">
+                    <input class="input" type="number" name="price_min" min="0" step="100" value="{{ price_min }}" placeholder="от" aria-label="Цена от">
+                    <span class="filters__dash">—</span>
+                    <input class="input" type="number" name="price_max" min="0" step="100" value="{{ price_max }}" placeholder="до" aria-label="Цена до">
+                </div>
+                <button class="btn btn--primary btn--block" type="submit">Применить</button>
+            </div>
+
+            <div class="filters__group">
+                <h2 class="filters__title">Подборки</h2>
+                <a class="filters__sale{% if sale_only %} is-active{% endif %}" href="{% if sale_only %}{% querystring sale=None page=None %}{% else %}{% querystring sale=1 page=None %}{% endif %}">
+                    {% include "components/icon.html" with name="box" %}
+                    Только со скидкой
+                </a>
+            </div>
+
+            {% if has_filters %}
+                <a class="filters__reset" href="{% url 'shop:catalog' %}">Сбросить фильтры</a>
+            {% endif %}
+        </form>
+    </aside>
+
+    <div class="catalog__main">
+        <div class="catalog__bar">
+            <p class="catalog__found">
+                <strong>{{ total_found }}</strong> {{ total_found|ru_plural:"товар,товара,товаров" }}
+            </p>
+
+            <form class="catalog__sort" method="get" action="{% url 'shop:catalog' %}">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+                {% if price_min %}<input type="hidden" name="price_min" value="{{ price_min }}">{% endif %}
+                {% if price_max %}<input type="hidden" name="price_max" value="{{ price_max }}">{% endif %}
+                {% if sale_only %}<input type="hidden" name="sale" value="1">{% endif %}
+
+                <label class="catalog__sort-label" for="sort-select">Сортировка</label>
+                <select class="select" id="sort-select" name="sort" data-autosubmit>
+                    {% for value, label in sort_options %}
+                        <option value="{{ value }}"{% if value == active_sort %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <noscript><button class="btn btn--ghost btn--sm" type="submit">ОК</button></noscript>
+            </form>
+        </div>
+
+        {% if products %}
+            <div class="product-grid product-grid--catalog">
+                {% for product in products %}
+                    {% include "components/product_card.html" %}
+                {% endfor %}
+            </div>
+            {% include "components/pagination.html" %}
+        {% else %}
+            <div class="empty">
+                <span class="empty__icon">{% include "components/icon.html" with name="search" %}</span>
+                <h2 class="empty__title">Ничего не нашлось</h2>
+                <p class="empty__text">Попробуйте изменить запрос или сбросить фильтры — возможно, нужный товар ждёт вас в другой категории.</p>
+                <a class="btn btn--primary" href="{% url 'shop:catalog' %}">Смотреть весь каталог</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

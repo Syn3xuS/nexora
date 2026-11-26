@@ -1,0 +1,41 @@
+{% load shop_extras %}<article class="product-card">
+    <a class="product-card__media" href="{{ product.get_absolute_url }}" aria-label="{{ product.name }}">
+        {% include "components/product_visual.html" with product=product %}
+        {% if product.is_on_sale %}
+            <span class="badge badge--sale">−{{ product.discount_percent }}%</span>
+        {% endif %}
+        {% if product.is_featured %}
+            <span class="badge badge--hit">Хит</span>
+        {% endif %}
+    </a>
+
+    <div class="product-card__body">
+        <span class="product-card__category">{{ product.category.name }}</span>
+        <h3 class="product-card__title">
+            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        </h3>
+
+        <div class="product-card__prices">
+            <span class="price">{{ product.price|money }}</span>
+            {% if product.is_on_sale %}
+                <s class="price price--old">{{ product.old_price|money }}</s>
+            {% endif %}
+        </div>
+
+        <div class="product-card__footer">
+            {% if product.in_stock %}
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'shop:cart_add' product.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="btn btn--primary btn--sm" type="submit">В корзину</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn--ghost btn--sm" href="{% url 'shop:login' %}?next={{ request.get_full_path|urlencode }}">В корзину</a>
+                {% endif %}
+            {% else %}
+                <button class="btn btn--muted btn--sm" type="button" disabled>Нет в наличии</button>
+            {% endif %}
+        </div>
+    </div>
+</article>

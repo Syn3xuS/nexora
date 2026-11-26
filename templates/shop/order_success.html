@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Заказ оформлен — NEXORA{% endblock %}
+
+{% block content %}
+<section class="success">
+    <div class="container success__inner">
+        <span class="success__icon">{% include "components/icon.html" with name="check" %}</span>
+        <p class="eyebrow">Заказ оформлен</p>
+        <h1 class="success__title">Спасибо за покупку!</h1>
+        <p class="success__text">
+            Номер заказа — <strong>{{ order.order_number }}</strong>. Детали отправлены на {{ order.email }}.
+            Мы свяжемся по телефону {{ order.phone }}, чтобы подтвердить доставку.
+        </p>
+
+        <div class="panel order-panel">
+            <header class="order-panel__head">
+                <div>
+                    <span class="order-panel__label">Статус заказа</span>
+                    <span class="badge {{ order.status_css }}">{{ order.get_status_display }}</span>
+                </div>
+                <div class="order-panel__delivery">
+                    <span class="order-panel__label">Доставка</span>
+                    <span>{{ order.get_delivery_method_display }}{% if order.delivery_address %}, {{ order.delivery_address }}{% endif %}</span>
+                </div>
+            </header>
+
+            {% include "components/order_summary.html" %}
+        </div>
+
+        <div class="success__actions">
+            <a class="btn btn--primary" href="{% url 'shop:order_detail' order.order_number %}">Детали заказа</a>
+            <a class="btn btn--ghost" href="{% url 'shop:catalog' %}">Продолжить покупки</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
